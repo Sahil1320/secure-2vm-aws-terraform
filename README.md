@@ -108,6 +108,11 @@ terraform plan -destroy
 ### 11. Terraform Plan
 ![Terraform Plan](screenshots/terraform-plan.png)
 
+### 12. Final Cleanup
+Successfully destroyed all Terraform-managed AWS resources after project completion.
+
+![Final Cleanup](screenshots/final-cleanup.png)
+
 ## Project Status
 
 - AWS infrastructure provisioned using Terraform.
