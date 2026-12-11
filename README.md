@@ -1,76 +1,116 @@
 # Secure 2-VM Network on AWS using Terraform
 
-## 1. Project Overview
+## Project Overview
 
-This project demonstrates a secure two-VM network architecture on AWS using Terraform.
+This project demonstrates how to build a secure two-VM network architecture on AWS using Terraform.
 
 The architecture contains:
-- A public Windows EC2 instance used as a jump server.
-- A private Ubuntu EC2 instance accessible only through the Windows jump server.
-- A custom VPC with separate public and private subnets.
-- Security groups that restrict access between resources.
+- One public subnet with a Windows EC2 instance.
+- One private subnet with an Ubuntu EC2 instance.
+- The Windows instance acts as a jump server.
+- The Ubuntu instance has no public IP address and is accessible only through the Windows jump server.
 
-**Objective:** Allow the user's laptop to connect to the Windows jump server while preventing direct access to the private Ubuntu server.
+## Technologies Used
 
-## 2. AWS Architecture
+- Amazon Web Services (AWS)
+- Terraform
+- Windows Server 2022
+- Ubuntu 24.04 LTS
+- AWS VPC, EC2, Subnets, Route Tables
+- Internet Gateway
+- Security Groups
 
-- Cloud Provider: AWS
-- Region: ap-south-1 (Mumbai)
-- VPC CIDR: 10.0.0.0/16
-- Public Subnet CIDR: 10.0.1.0/24
-- Private Subnet CIDR: 10.0.2.0/24
-- Public VM: Windows Server 2022
-- Private VM: Ubuntu 24.04
-- Infrastructure as Code: Terraform
+## Architecture
 
-## 3. Network Configuration
+| Component | Configuration |
+|---|---|
+| Region | ap-south-1 (Mumbai) |
+| VPC CIDR | 10.0.0.0/16 |
+| Public Subnet | 10.0.1.0/24 |
+| Private Subnet | 10.0.2.0/24 |
+| Windows VM | Public EC2 instance |
+| Ubuntu VM | Private EC2 instance |
+| Public Access | RDP from allowed IP only |
+| Private Access | SSH from Windows Security Group only |
 
-### VPC
-A custom VPC provides network isolation for both EC2 instances.
+## Network Security
 
-### Public Subnet
-- Contains the Windows jump server.
-- Has a route to the Internet Gateway.
-- Supports public IPv4 assignment.
+### Windows Jump Server
+- Deployed in the public subnet.
+- Has a public IP address.
+- RDP access is allowed only from the configured personal IP address (/32).
 
-### Private Subnet
-- Contains the Ubuntu server.
-- Does not assign a public IPv4 address.
-- Has no direct internet gateway route.
+### Ubuntu Private Server
+- Deployed in the private subnet.
+- Does not have a public IP address.
+- SSH access is allowed only from the Windows jump server Security Group.
+- The private subnet has no direct internet route.
 
-### Routing
-- Public route table: Local VPC route and default route through the Internet Gateway.
-- Private route table: Local VPC route only.
+## Connectivity
 
-## 4. Security Configuration
+The intended access flow is:
 
-### Windows Security Group
-- Allows RDP (TCP 3389) only from the administrator's public IP address.
-- Does not allow unrestricted RDP access.
+Laptop → RDP → Windows Jump Server → SSH → Ubuntu Private Server
 
-### Ubuntu Security Group
-- Allows SSH (TCP 22) only from the Windows jump server's security group.
-- Does not allow direct SSH access from the public internet.
+Direct access from the laptop to the private Ubuntu server is blocked.
 
-## 5. Connectivity Testing
+## Terraform Deployment
 
-The following tests were performed:
+Terraform was used to provision the AWS infrastructure.
 
-| Test | Expected Result | Status |
-|---|---|---|
-| Laptop to Windows via RDP | Allowed from authorized IP | Passed |
-| Windows to Ubuntu via SSH | Allowed | Passed |
-| Laptop directly to Ubuntu via SSH | Blocked | Passed |
-
-These tests demonstrate that the private Ubuntu server can be accessed only through the Windows jump server.
-
-## 6. Terraform
-
-Terraform is used to provision and manage the AWS infrastructure.
-
-### Commands
-
-Initialize Terraform:
+Commands used:
 
 ```bash
 terraform init
+terraform validate
+terraform plan
+terraform apply
+```
+
+To preview resource deletion:
+
+```bash
+terraform plan -destroy
+```
+
+## Project Screenshots
+
+### 1. VPC Overview
+![VPC Overview](screenshots/VPC.png)
+
+### 2. Subnets
+![Subnets](screenshots/subnets.png)
+
+### 3. Public Subnet
+![Public Subnet](screenshots/vpc-public-subnet.png)
+
+### 4. Private Subnet
+![Private Subnet](screenshots/vpc-private-subnet.png)
+
+### 5. Internet Gateway
+![Internet Gateway](screenshots/IGW.png)
+
+### 6. Route Tables
+![Route Tables](screenshots/route-tables.png)
+
+### 7. EC2 Instances
+![EC2 Instances](screenshots/EC2-Instances.png)
+
+### 8. Security Groups
+![Security Groups](screenshots/Security-Groups.png)
+
+### 9. RDP Connection
+![RDP Connection](screenshots/rdp-connection.jpeg)
+
+### 10. Terraform Apply
+![Terraform Apply](screenshots/terraform-apply.png)
+
+### 11. Terraform Plan
+![Terraform Plan](screenshots/terraform-plan.png)
+
+## Project Status
+
+- AWS infrastructure provisioned using Terraform.
+- Public and private subnet architecture configured.
+- Security Groups configured to restrict inbound access.
+- Connectivity verification performed.
